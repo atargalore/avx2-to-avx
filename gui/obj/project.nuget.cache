@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "JDoNSXGD5m0=",
+  "success": true,
+  "projectFilePath": "f:\\ai\\avx2emu\\gui\\AVX2Launcher.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Atari Galore\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.34\\microsoft.net.illink.tasks.8.0.34.nupkg.sha512",
+    "C:\\Users\\Atari Galore\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\8.0.34\\microsoft.netcore.app.runtime.win-x64.8.0.34.nupkg.sha512",
+    "C:\\Users\\Atari Galore\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\8.0.34\\microsoft.windowsdesktop.app.runtime.win-x64.8.0.34.nupkg.sha512",
+    "C:\\Users\\Atari Galore\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\8.0.34\\microsoft.aspnetcore.app.runtime.win-x64.8.0.34.nupkg.sha512"
+  ],
+  "logs": []
+}

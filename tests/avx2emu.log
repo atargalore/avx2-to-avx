@@ -1,0 +1,6 @@
+=== avx2emu.dll initialized (Ivy Bridge AVX2/FMA3/BMI/MOVBE translator) ===
+[hook] Inline-hooked IsProcessorFeaturePresent (AVX/AVX2 -> TRUE)
+[patch] Patched 2 CPUID site(s) and 5 LZCNT site(s) in f:\ai\avx2emu\tests\avx2test.exe
+[hook] IAT-hooked IsProcessorFeaturePresent in KERNEL32.dll importer
+[jit] Allocated 8 MB executable JIT arena at 00007FF665D60000 near 0x7FF6665618DF
+=== avx2emu.dll stats: CPUID_spoofed=2 AVX2=29 FMA3=8 BMI1=19 BMI2=19 MOVBE=6 JIT_inplace=6 JIT_trampolines=12 JIT_race_retries=9 unsupported=0 ===

@@ -1,0 +1,420 @@
+<Window x:Class="AVX2Launcher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AVX2 Translator &amp; Game Launcher — Intel 3rd Gen (Ivy Bridge)"
+        Icon="pack://application:,,,/app.ico"
+        Width="1160" Height="790" MinWidth="950" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDark}"
+        Foreground="{StaticResource TextPrimary}"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        Closing="Window_Closing">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" MinWidth="265" MaxWidth="440"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- ==================== LEFT SIDEBAR: GAME PROFILES ==================== -->
+        <Border Grid.Column="0" Grid.Row="0" Background="{StaticResource BgPanel}"
+                BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,1,0">
+            <Grid Margin="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- App Logo & Title -->
+                <Grid Grid.Row="0" Margin="2,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="42"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Image Source="pack://application:,,,/app.png" Width="36" Height="36"
+                           HorizontalAlignment="Left" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
+                        <TextBlock Text="AVX2 GAME PROFILES" FontSize="12" FontWeight="Bold"
+                                   Foreground="#60A5FA" Margin="0,0,0,1"/>
+                        <TextBlock Text="Add an .exe or scan a Steam / Games folder" FontSize="11"
+                                   Foreground="{StaticResource TextMuted}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Add Single EXE + Recursive Folder Scan Buttons -->
+                <UniformGrid Grid.Row="1" Columns="2" Margin="0,0,0,8">
+                    <Button x:Name="BtnAddExe" Content="+ Add EXE" Style="{StaticResource AccentBtn}"
+                            Padding="10,7" Margin="0,0,4,0" Click="BtnAddGame_Click"
+                            ToolTip="Pick a single game .exe (auto-imports Steam AppID, scans AVX2 instructions, and sets recommended options)"/>
+                    <Button x:Name="BtnScanFolder" Content="Scan Folder..." Style="{StaticResource ModernBtn}"
+                            BorderBrush="#38BDF8" Foreground="#E0F2FE"
+                            Padding="10,7" Margin="4,0,0,0" Click="BtnScanFolder_Click"
+                            ToolTip="Recursively scan a Steam Library or Games folder and auto-add + configure every game .exe that uses AVX2 instructions"/>
+                </UniformGrid>
+
+                <!-- Filter Box -->
+                <TextBox x:Name="TxtFilter" Grid.Row="2" Margin="0,0,0,8"
+                         TextChanged="TxtFilter_TextChanged"
+                         ToolTip="Filter saved game profiles by name, path, or Steam AppID"/>
+
+                <!-- Saved Game Profiles List -->
+                <ListBox x:Name="LstProfiles" Grid.Row="3"
+                         Background="#101722" BorderBrush="{StaticResource BorderSubtle}"
+                         BorderThickness="1" Padding="4"
+                         SelectionChanged="LstProfiles_SelectionChanged"
+                         MouseDoubleClick="LstProfiles_MouseDoubleClick"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="8,7"/>
+                            <Setter Property="Margin" Value="0,0,0,3"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="ItemBd" Background="#162030"
+                                                BorderBrush="Transparent" BorderThickness="1"
+                                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ItemBd" Property="Background" Value="#1E2B40"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="ItemBd" Property="Background" Value="#1F3456"/>
+                                                <Setter TargetName="ItemBd" Property="BorderBrush" Value="#3B82F6"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="28" Height="28" CornerRadius="5" Background="#0D131D"
+                                        VerticalAlignment="Center" HorizontalAlignment="Left">
+                                    <Image Source="{Binding IconSource}" Width="22" Height="22"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding ModeSummary}" FontSize="10.8"
+                                               Foreground="{StaticResource TextMuted}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Profile Item Actions -->
+                <UniformGrid Grid.Row="4" Columns="3" Margin="0,8,0,0">
+                    <Button Content="Duplicate" Style="{StaticResource ModernBtn}" Margin="0,0,4,0"
+                            Click="BtnDuplicate_Click" ToolTip="Clone the selected game profile"/>
+                    <Button Content="Move Up" Style="{StaticResource ModernBtn}" Margin="2,0,2,0"
+                            Click="BtnMoveUp_Click" ToolTip="Move selected profile up in the list"/>
+                    <Button Content="Remove" Style="{StaticResource ModernBtn}" Margin="4,0,0,0"
+                            Foreground="#FCA5A5" Click="BtnRemove_Click"
+                            ToolTip="Remove selected profile from list (does not touch game files)"/>
+                </UniformGrid>
+
+                <!-- Save / Load / Export Profile Pack -->
+                <UniformGrid Grid.Row="5" Columns="3" Margin="0,6,0,0">
+                    <Button Content="Save List" Style="{StaticResource ModernBtn}" Margin="0,0,4,0"
+                            Click="BtnSaveProfiles_Click" ToolTip="Save all profiles to profiles.json"/>
+                    <Button Content="Load..." Style="{StaticResource ModernBtn}" Margin="2,0,2,0"
+                            Click="BtnLoadProfiles_Click" ToolTip="Load or import profiles from a .json file"/>
+                    <Button Content="Export..." Style="{StaticResource ModernBtn}" Margin="4,0,0,0"
+                            Click="BtnExportProfiles_Click" ToolTip="Export all profiles to a backup .json file"/>
+                </UniformGrid>
+            </Grid>
+        </Border>
+
+        <GridSplitter Grid.Column="1" Grid.Row="0" Width="4" Background="Transparent"
+                      HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+
+        <!-- ==================== RIGHT MAIN WORKSPACE ==================== -->
+        <Grid x:Name="RightPane" Grid.Column="2" Grid.Row="0" Margin="16,14,16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="135"/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. HERO HEADER BAR -->
+            <Border Grid.Row="0" Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,11" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="46"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="40" Height="40" CornerRadius="7" Background="#0F1622"
+                            BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                            VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Image Source="{Binding IconSource}" Width="30" Height="30"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,14,0" VerticalAlignment="Center">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="16" FontWeight="Bold" Padding="6,3"
+                                 Background="#121A27" BorderBrush="#2A3A52"
+                                 ToolTip="Display name for this game profile"/>
+                        <TextBlock Text="{Binding LastPlayedText}" FontSize="11"
+                                   Foreground="{StaticResource TextMuted}" Margin="4,3,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnScan" Content="Scan &amp; Auto-Config"
+                                Style="{StaticResource ModernBtn}" Padding="13,9" Margin="0,0,8,0"
+                                Click="BtnScan_Click"
+                                ToolTip="Scan executable for CPUID/AVX2/FMA3/BMI/LZCNT instructions, import Steam AppID, and check optimal boxes"/>
+                        <Button x:Name="BtnLaunch" Content="▶  LAUNCH GAME"
+                                Style="{StaticResource LaunchBtn}"
+                                Click="BtnLaunch_Click"
+                                ToolTip="Save profile and launch game through avx2run.exe + avx2emu.dll"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 2. EXECUTABLE & ARGUMENTS CARD -->
+            <Border Grid.Row="1" Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- EXE Path -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Game Executable:"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12.5"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,0,8,6" FontFamily="Consolas"
+                             Text="{Binding ExePath, UpdateSourceTrigger=PropertyChanged}"/>
+                    <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="Browse..." Style="{StaticResource ModernBtn}" Margin="0,0,6,0"
+                                Click="BtnBrowseExe_Click"/>
+                        <Button Content="Open Folder" Style="{StaticResource ModernBtn}"
+                                Click="BtnOpenExeFolder_Click"/>
+                    </StackPanel>
+
+                    <!-- Launch Arguments + Quick Presets -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Launch Arguments:"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12.5"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" FontFamily="Consolas"
+                             Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Extra command-line arguments forwarded to the game (e.g. -nobattleye -dx12)"/>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="+ -nobattleye" Style="{StaticResource ModernBtn}" Padding="8,5" Margin="0,0,4,0"
+                                Tag="-nobattleye" Click="BtnQuickArg_Click" ToolTip="Disable BattlEye for private/offline play"/>
+                        <Button Content="+ -noeac" Style="{StaticResource ModernBtn}" Padding="8,5" Margin="0,0,4,0"
+                                Tag="-noeac" Click="BtnQuickArg_Click" ToolTip="Disable EasyAntiCheat for offline/modded play"/>
+                        <Button Content="+ -dx11" Style="{StaticResource ModernBtn}" Padding="8,5"
+                                Tag="-dx11" Click="BtnQuickArg_Click" ToolTip="Force DirectX 11 mode"/>
+                    </StackPanel>
+
+                    <!-- Working Directory -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Working Folder:"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12.5"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" FontFamily="Consolas"
+                             Text="{Binding WorkingDirectory, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Leave blank to automatically use the game executable's folder"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="Browse Folder..."
+                            Style="{StaticResource ModernBtn}" Margin="0,0,0,6"
+                            Click="BtnBrowseCwd_Click"/>
+
+                    <!-- Steam AppID & Process Priority -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Steam AppID:"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12.5"/>
+                    <Grid Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="105"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="135"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" FontFamily="Consolas"
+                                 Text="{Binding SteamAppId, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Steam AppID (auto-imported from Steam appmanifest_*.acf or steam_appid.txt) so Steam authenticates when launched directly"/>
+                        <Button Grid.Column="1" Content="Detect" Style="{StaticResource ModernBtn}"
+                                Padding="9,5" Margin="6,0,0,0" Click="BtnDetectSteamAppId_Click"
+                                ToolTip="Auto-detect Steam AppID from Steam's appmanifest_*.acf or steam_appid.txt"/>
+                        <TextBlock Grid.Column="2" Text="CPU Priority:" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextMuted}" Margin="14,0,8,0" FontSize="12.5"/>
+                        <ComboBox x:Name="CmbPriority" Grid.Column="3" Height="30" VerticalContentAlignment="Center"
+                                  SelectedValue="{Binding ProcessPriority, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedValuePath="Content">
+                            <ComboBoxItem Content="Normal"/>
+                            <ComboBoxItem Content="AboveNormal"/>
+                            <ComboBoxItem Content="High"/>
+                        </ComboBox>
+                        <TextBlock Grid.Column="4" Text="Notes:" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextMuted}" Margin="14,0,8,0" FontSize="12.5"/>
+                        <TextBox Grid.Column="5" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Auto-configuration summary or personal notes for this game profile"/>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 3. EMULATION & JIT OPTIONS CARD -->
+            <Border Grid.Row="2" Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="TRANSLATION &amp; CPUID OPTIONS" FontSize="11" FontWeight="Bold"
+                                   Foreground="#60A5FA" Margin="0,0,0,4"/>
+                        <CheckBox Content="Spoof CPUID &amp; Windows AVX2 Check (Bypass 'AVX2 Required' gate)"
+                                  IsChecked="{Binding SpoofCpuid}"
+                                  ToolTip="ON: Tricks artificial 'AVX2 required' startup gates. OFF (--no-cpuid): Auto-selected for multi-ISA/UE5 shipping EXEs so Oodle/ISPC/Embree use native Ivy Bridge SSE4.2/AVX1 paths!"/>
+                        <CheckBox Content="Enable Live Ivy Bridge JIT Hot-Patching (~89x faster loops)"
+                                  IsChecked="{Binding EnableJit}"
+                                  ToolTip="Compiles hot AVX2/FMA3/BMI instructions into native Ivy Bridge machine code in memory so they stop trapping"/>
+                        <CheckBox Content="Patch Third-Party DLLs Outside Game Folder (--patch-all)"
+                                  IsChecked="{Binding PatchAllDlls}"
+                                  ToolTip="Also patch CPUID/LZCNT in non-Windows DLLs loaded outside the game's directory tree"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="SESSION &amp; LOGGING OPTIONS" FontSize="11" FontWeight="Bold"
+                                   Foreground="#60A5FA" Margin="0,0,0,4"/>
+                        <CheckBox Content="Wait for Game Exit &amp; Auto-Load Runtime Stats (--wait)"
+                                  IsChecked="{Binding WaitForExit}"
+                                  ToolTip="Tracks running status and loads emulation/JIT statistics into the log console when the game closes"/>
+                        <CheckBox Content="Write Runtime Log File (avx2emu stats &amp; diagnostics)"
+                                  IsChecked="{Binding EnableLogging}"
+                                  ToolTip="Writes patched CPUID/LZCNT sites, JIT arena stats, and instruction counts to logs\&lt;profile&gt;.log"/>
+                        <CheckBox Content="Keep Launcher Working Directory (--keep-cwd)"
+                                  IsChecked="{Binding KeepCallerCwd}"
+                                  ToolTip="Do not switch working directory to the game's folder"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 4. UTILITIES & SHORTCUTS BAR -->
+            <Border Grid.Row="3" Background="{StaticResource BgCard}"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="8" Padding="12,8" Margin="0,0,0,10">
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Content="Copy Steam Launch Options" Style="{StaticResource ModernBtn}"
+                            Margin="0,0,8,0" Click="BtnCopySteam_Click"
+                            ToolTip="Copy ready-to-paste Steam Launch Options (including -- %command%) to clipboard"/>
+                    <Button Content="Create Desktop Shortcut" Style="{StaticResource ModernBtn}"
+                            Margin="0,0,8,0" Click="BtnDesktopShortcut_Click"
+                            ToolTip="Create a 1-click shortcut on your Desktop using this profile's settings and game icon"/>
+                    <Button x:Name="BtnToggleProxy" Content="Install Drop-in version.dll Proxy"
+                            Style="{StaticResource ModernBtn}" Margin="0,0,14,0"
+                            Click="BtnToggleProxy_Click"
+                            ToolTip="Copy or remove version.dll + avx2emu.dll directly in the game's folder (do NOT use with active BattlEye/EAC)"/>
+                    <TextBlock Text="Hex → AVX1:" VerticalAlignment="Center"
+                               Foreground="{StaticResource TextMuted}" Margin="4,0,6,0" FontSize="12"/>
+                    <TextBox x:Name="TxtHexBytes" Width="125" FontFamily="Consolas" Text="c5 f5 fe c2"
+                             Margin="0,0,6,0" ToolTip="Raw instruction bytes in hex"/>
+                    <Button Content="Translate" Style="{StaticResource ModernBtn}"
+                            Click="BtnTranslateHex_Click"
+                            ToolTip="Decode hex instruction bytes and show the Ivy Bridge AVX1/SSE equivalent"/>
+                </WrapPanel>
+            </Border>
+
+            <!-- 5. LOG & BINARY SCAN CONSOLE -->
+            <Border Grid.Row="4" Background="#0B1017"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="8" Padding="10,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblConsoleTitle" Text="CONSOLE — RUNTIME LOG &amp; BINARY SCANNER"
+                                   FontSize="11" FontWeight="Bold" Foreground="#60A5FA" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="Show Scan Report" Style="{StaticResource ModernBtn}" Padding="9,3"
+                                    Margin="0,0,6,0" Click="BtnShowScanReport_Click"
+                                    ToolTip="Display the cached --scan instruction report for this game"/>
+                            <Button Content="Refresh Log" Style="{StaticResource ModernBtn}" Padding="9,3"
+                                    Margin="0,0,6,0" Click="BtnRefreshLog_Click"/>
+                            <Button Content="Open Log File" Style="{StaticResource ModernBtn}" Padding="9,3"
+                                    Margin="0,0,6,0" Click="BtnOpenLogFile_Click"/>
+                            <Button Content="Clear" Style="{StaticResource ModernBtn}" Padding="9,3"
+                                    Click="BtnClearConsole_Click"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBox x:Name="TxtConsole" Grid.Row="1"
+                             IsReadOnly="True" AcceptsReturn="True"
+                             TextWrapping="NoWrap"
+                             VerticalContentAlignment="Top"
+                             FontFamily="Consolas" FontSize="12"
+                             Background="#080C12" Foreground="#CBD5E1"
+                             BorderThickness="0"
+                             HorizontalScrollBarVisibility="Auto"
+                             VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== BOTTOM STATUS BAR ==================== -->
+        <Border Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="1"
+                Background="#101722" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TxtStatus" Text="Ready — Intel 3rd Gen (Ivy Bridge) AVX2/FMA3/BMI/LZCNT Translator"
+                           VerticalAlignment="Center" FontSize="11.5" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock x:Name="TxtCorePaths" Grid.Column="1" VerticalAlignment="Center"
+                           FontSize="11" Foreground="#64748B"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,5 @@
+=== avx2emu.dll initialized (Ivy Bridge AVX2/FMA3/BMI/MOVBE translator) ===
+[hook] Inline-hooked IsProcessorFeaturePresent (AVX/AVX2 -> TRUE)
+[cpuid] Patched 2 CPUID site(s) in f:\ai\avx2emu\tests\avx2test.exe
+[hook] IAT-hooked IsProcessorFeaturePresent in KERNEL32.dll importer
+=== avx2emu.dll stats: CPUID_spoofed=2 AVX2=20 FMA3=3 BMI1=6 BMI2=7 MOVBE=6 unsupported=0 ===
